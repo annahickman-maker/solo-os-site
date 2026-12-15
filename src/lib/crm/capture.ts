@@ -26,6 +26,8 @@ export interface CapturePayload {
   tags?: string[];
   interested_offers?: string[];
   custom?: Record<string, unknown>;
+  /** The /go/<slug> link they came through (from this site's own cookie). Counts only for a new contact. */
+  tracking_link?: string;
 }
 
 export interface CaptureResult {
@@ -125,7 +127,7 @@ export async function captureLeadServerSide(
           capture_page: payload.capture_page || null,
           tags: payload.tags || [],
           interested_offers: validUuidValues(payload.interested_offers),
-          custom: (payload.custom ?? {}) as Json,
+          custom: { ...(payload.custom ?? {}), ...(payload.tracking_link ? { tracking_link: payload.tracking_link } : {}) } as Json,
         })
         .select("id")
         .single();

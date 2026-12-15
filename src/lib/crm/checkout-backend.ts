@@ -102,7 +102,7 @@ export function returnUrls(siteOrigin: string): { success_url: string; cancel_ur
 
 /** Asks the dashboard for a Checkout Session. Never retried over public HTTP when the binding fails. */
 export async function checkoutViaBackend(
-  input: { productSlug: string; email: string | null; siteOrigin: string },
+  input: { productSlug: string; email: string | null; siteOrigin: string; trackingLink?: string | null },
   config: {
     backendUrl?: string;
     checkoutKey?: string;
@@ -119,6 +119,7 @@ export async function checkoutViaBackend(
   const body = JSON.stringify({
     product_slug: input.productSlug,
     ...(input.email ? { email: input.email } : {}),
+    ...(input.trackingLink ? { tracking_link: input.trackingLink } : {}),
     ...returnUrls(input.siteOrigin),
   });
   const timestamp = String(config.nowSeconds ?? Math.floor(Date.now() / 1000));

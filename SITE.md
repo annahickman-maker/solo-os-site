@@ -152,3 +152,12 @@ Nothing to set up: it runs on every page as soon as the site is live
   funnel (dashboard Analytics > Funnels: sales page, checkout, thank you).
 
 Tracking is skipped in `npm run dev` unless `NEXT_PUBLIC_TRACK_DEV=1`.
+
+## 8. Tracking links: `/go/<slug>`
+
+Links under your videos, such as `https://yoursite.com/go/my-video`. They are
+made in the dashboard (its `TRACKING.md`); nothing is set up here. The route
+(`src/app/go/[slug]/route.ts`) counts the click, remembers the link for 30 days
+in the `so_link` cookie and sends the visitor on. If they then sign up or buy on
+this site, the dashboard counts it for that video. Link previews and bots are
+not counted. No IP address is stored.

@@ -17,6 +17,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { backendFetch } from "@/lib/crm/capture-backend";
 import { checkoutViaBackend, createRateLimiter, MAX_BODY_BYTES, parseCheckoutRequest } from "@/lib/crm/checkout-backend";
 import { checkoutSlugs } from "@/lib/cta";
+import { cleanSlug, TRACKING_COOKIE } from "@/lib/tracking/go";
 import { siteConfig } from "@/site.config";
 
 // Ten checkout attempts per caller per ten minutes, per Worker isolate.
@@ -56,7 +57,12 @@ export async function POST(request: NextRequest) {
     // Local Next.js or non-Cloudflare hosting has no Workers context.
   }
   const outcome = await checkoutViaBackend(
-    { productSlug: parsed.productSlug, email: parsed.email, siteOrigin: siteOrigin(request) },
+    {
+      productSlug: parsed.productSlug,
+      email: parsed.email,
+      siteOrigin: siteOrigin(request),
+      trackingLink: cleanSlug(request.cookies.get(TRACKING_COOKIE)?.value),
+    },
     { backendUrl: process.env.BACKEND_URL, checkoutKey: process.env.CHECKOUT_API_KEY, fetchImpl: backendFetch(binding) }
   );
   if (!outcome.ok) {

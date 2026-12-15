@@ -145,3 +145,16 @@ test("the placeholder site sells one product at checkout, and the return URLs ne
   assert.equal(new URL(urls.success_url).searchParams.get("session_id"), "{CHECKOUT_SESSION_ID}");
   assert.equal(new URL(urls.cancel_url).hash, "#offer");
 });
+
+test("the tracking link the buyer came through is passed on, and left out when there is none", async () => {
+  const sent = async (trackingLink: string | null) => {
+    const fake = fakeBinding(() => Response.json({ url: "https://checkout.stripe.com/c/pay/cs_test_1" }, { status: 201 }));
+    await checkoutViaBackend(
+      { productSlug: "main-offer", email: null, siteOrigin: SITE, trackingLink },
+      { backendUrl: BACKEND, checkoutKey: KEY, fetchImpl: backendFetch(fake.binding), nowSeconds: NOW }
+    );
+    return JSON.parse(String(fake.calls[0].init.body));
+  };
+  assert.equal((await sent("my-video")).tracking_link, "my-video");
+  assert.equal("tracking_link" in (await sent(null)), false);
+});

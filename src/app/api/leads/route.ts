@@ -13,6 +13,7 @@ import { jsonResponse, errorResponse, parsePagination, paginatedResponse } from 
 import { VISITOR_COOKIE_NAME } from "@/lib/personalization/visitor";
 import { captureLeadServerSide } from "@/lib/crm/capture";
 import { buildPublicCapturePayload } from "@/lib/crm/public-capture";
+import { cleanSlug, TRACKING_COOKIE } from "@/lib/tracking/go";
 import type { Enums } from "@/types/database";
 
 export async function GET(request: NextRequest) {
@@ -60,7 +61,10 @@ export async function POST(request: NextRequest) {
   const visitorId = request.cookies.get(VISITOR_COOKIE_NAME)?.value || null;
 
   const result = await captureLeadServerSide(
-    buildPublicCapturePayload(body as Record<string, unknown>),
+    {
+      ...buildPublicCapturePayload(body as Record<string, unknown>),
+      tracking_link: cleanSlug(request.cookies.get(TRACKING_COOKIE)?.value) ?? undefined,
+    },
     { allowFallback: body.critical !== true }
   );
 
